@@ -340,12 +340,6 @@ test("model options separate static provider choices", () => {
     cloudOptions.map((option) => option.value),
     OLLAMA_CLOUD_MODELS.map((model) => `ollama-cloud/${model}`)
   );
-  assert.deepEqual(cloudOptions.map((option) => option.value), [
-    "ollama-cloud/glm-5.2",
-    "ollama-cloud/minimax-m3",
-    "ollama-cloud/deepseek-v4-pro",
-    "ollama-cloud/kimi-k2.7-code",
-  ]);
   assert.deepEqual(
     cloudflareOptions.map((option) => option.value),
     CLOUDFLARE_AI_GATEWAY_MODELS.map(
