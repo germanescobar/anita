@@ -6,6 +6,15 @@ adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.3]
+
+### Changed
+
+- Refresh curated Ollama Cloud and OpenRouter choices for MiniMax, GLM,
+  Kimi, and DeepSeek, including provider-specific context windows and
+  attachment capabilities.
+- Preserve previously supported explicit model IDs and their settings.
+
 ## [0.5.2]
 
 ### Fixed
