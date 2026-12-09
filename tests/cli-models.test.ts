@@ -18,8 +18,8 @@ test("formatModelOptions lists models grouped by provider", () => {
   assert.doesNotMatch(output, /^Anthropic\n/m);
   assert.doesNotMatch(output, /^OpenAI\n/m);
   assert.match(output, /ollama\/glm-4\.7-flash:latest\s+GLM 4\.7 Flash/);
-  assert.match(output, /ollama-cloud\/glm-5\.2\s+GLM 5\.2/);
-  assert.match(output, /ollama-cloud\/minimax-m3\s+MiniMax M3 \[images, files\]/);
+  assert.match(output, /ollama-cloud\/glm-5\.4\s+GLM 5\.4/);
+  assert.match(output, /ollama-cloud\/minimax-m3\.1-flash\s+MiniMax M3.1 Flash \[images\]/);
   assert.match(
     output,
     /cloudflare-ai-gateway\/@cf\/zai-org\/glm-4\.7-flash\s+GLM 4\.7 Flash/
@@ -38,9 +38,9 @@ test("formatModelOptions lists models grouped by provider", () => {
     output,
     /cloudflare-ai-gateway\/@cf\/google\/gemma-4-26b-a4b-it\s+Gemma 4 26B A4B IT \[images\]/
   );
-  assert.match(output, /openrouter\/minimax\/minimax-m3\s+MiniMax M3 \[images, files\]/);
-  assert.match(output, /ollama-cloud\/deepseek-v4-pro\s+DeepSeek V4 Pro/);
-  assert.match(output, /ollama-cloud\/kimi-k2\.7-code\s+Kimi K2\.7 Code \[images\]/);
+  assert.match(output, /openrouter\/minimax\/minimax-m4\s+MiniMax M4 \[images, files\]/);
+  assert.match(output, /ollama-cloud\/deepseek-v4-pro:0813\s+DeepSeek V4 Pro 0813/);
+  assert.match(output, /ollama-cloud\/kimi-k3\.1-pro\s+Kimi K3.1 Pro \[images\]/);
   assert.doesNotMatch(output, /ollama-cloud\/glm-5\.1/);
   assert.doesNotMatch(output, /ollama-cloud\/minimax-m2\.7/);
   assert.doesNotMatch(output, /ollama-cloud\/deepseek-v3\.2/);

@@ -126,8 +126,8 @@ anita chat "Review this module" --system-prompt "Be concise and prioritize corre
 Attach an image or PDF to models that support the relevant attachment type:
 
 ```bash
-anita chat "Explain this screenshot" --model openrouter/moonshotai/kimi-k2.6 --attach ./screen.png
-anita chat "Summarize this brief" --model ollama-cloud/minimax-m3 --attach ./brief.pdf
+anita chat "Explain this screenshot" --model openrouter/moonshotai/kimi-k3.1-pro --attach ./screen.png
+anita chat "Summarize this brief" --model openrouter/minimax/minimax-m4 --attach ./brief.pdf
 ```
 
 `--attach` accepts local paths or HTTP(S) URLs and can be repeated. Supported local attachment types are `png`, `jpg`, `jpeg`, `webp`, `gif`, and `pdf`.
@@ -169,15 +169,15 @@ Use a supported Ollama Cloud model with the `ollama-cloud/` provider. This is se
 
 ```bash
 export OLLAMA_API_KEY=<your-ollama-api-key>
-anita chat "Your message here" --model ollama-cloud/glm-5.2
+anita chat "Your message here" --model ollama-cloud/glm-5.4
 ```
 
 Supported Ollama Cloud models:
 
-- `ollama-cloud/glm-5.2`
-- `ollama-cloud/minimax-m3` `[images, files]`
-- `ollama-cloud/deepseek-v4-pro`
-- `ollama-cloud/kimi-k2.7-code` `[images]`
+- `ollama-cloud/glm-5.4`
+- `ollama-cloud/minimax-m3.1-flash` `[images]`
+- `ollama-cloud/deepseek-v4-pro:0813`
+- `ollama-cloud/kimi-k3.1-pro` `[images]`
 
 Ollama Cloud requests use an explicit `max_tokens` value of 8192 so the provider leaves context room for the prompt.
 
@@ -354,20 +354,20 @@ coding-agent/
 Available providers (provider/model format):
 
 - `ollama/<local-model>`
-- `ollama-cloud/glm-5.2`
-- `ollama-cloud/minimax-m3`
-- `ollama-cloud/deepseek-v4-pro`
-- `ollama-cloud/kimi-k2.7-code`
+- `ollama-cloud/glm-5.4`
+- `ollama-cloud/minimax-m3.1-flash`
+- `ollama-cloud/deepseek-v4-pro:0813`
+- `ollama-cloud/kimi-k3.1-pro`
 - `cloudflare-ai-gateway/@cf/zai-org/glm-4.7-flash`
 - `cloudflare-ai-gateway/@cf/zai-org/glm-5.2`
 - `cloudflare-ai-gateway/minimax/m3`
 - `cloudflare-ai-gateway/deepseek/deepseek-v4-pro`
 - `cloudflare-ai-gateway/@cf/moonshotai/kimi-k2.7-code`
 - `cloudflare-ai-gateway/@cf/google/gemma-4-26b-a4b-it`
-- `openrouter/z-ai/glm-5.1`
-- `openrouter/minimax/minimax-m3`
-- `openrouter/deepseek/deepseek-v4-pro`
-- `openrouter/moonshotai/kimi-k2.6`
+- `openrouter/z-ai/glm-5.4`
+- `openrouter/minimax/minimax-m4`
+- `openrouter/deepseek/deepseek-v4-pro-0813`
+- `openrouter/moonshotai/kimi-k3.1-pro`
 
 `ollama/<local-model>` targets `http://localhost:11434/v1`. `ollama-cloud/<model>` targets Ollama Cloud and uses `OLLAMA_API_KEY`. `cloudflare-ai-gateway/<model>` targets Cloudflare AI Gateway and uses `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, and optional `CLOUDFLARE_AI_GATEWAY_ID`. `openrouter/<model>` targets OpenRouter and uses `OPENROUTER_API_KEY`.
 
@@ -412,3 +412,5 @@ MIT
 ## Contributing
 
 Contributions are welcome! Feel free to submit issues and pull requests.
+
+Both providers also offer DeepSeek Flash: `ollama-cloud/deepseek-v4.1-flash:1017` and `openrouter/deepseek/deepseek-v4.1-flash-1017`. New Ollama Cloud vision models accept images only. OpenRouter retains file processing support. Existing explicit IDs retain their previous settings. Catalog verification on 2026-12-09 did not include live inference.

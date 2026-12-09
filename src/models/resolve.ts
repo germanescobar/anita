@@ -58,7 +58,7 @@ const OLLAMA_CLOUD_MODEL_SPECS: readonly OllamaCloudModelSpec[] = [
   },
 ];
 
-export const OLLAMA_CLOUD_MODELS = OLLAMA_CLOUD_MODEL_SPECS.map(
+const LEGACY_OLLAMA_CLOUD_MODELS = OLLAMA_CLOUD_MODEL_SPECS.map(
   (spec) => spec.slug
 );
 
@@ -124,7 +124,7 @@ export interface AttachmentCapabilities {
   files: boolean;
 }
 
-export const MODEL_OPTIONS: readonly ModelOption[] = [
+const LEGACY_MODEL_OPTIONS: readonly ModelOption[] = [
   {
     label: "GLM 4.7 Flash",
     value: "ollama/glm-4.7-flash:latest",
@@ -174,6 +174,23 @@ export const MODEL_OPTIONS: readonly ModelOption[] = [
     ...(spec.capabilities ? { capabilities: spec.capabilities } : {}),
   })),
 ];
+
+export const MODEL_OPTIONS: readonly ModelOption[] = [
+  LEGACY_MODEL_OPTIONS[0],
+  { value: "ollama-cloud/minimax-m3.1-flash", label: "MiniMax M3.1 Flash", group: "Ollama Cloud", contextWindowTokens: 976_000, capabilities: { attachments: { images: true, files: false } } },
+  { value: "ollama-cloud/glm-5.4", label: "GLM 5.4", group: "Ollama Cloud", contextWindowTokens: 1_000_000, capabilities: { attachments: { images: true, files: false } } },
+  { value: "ollama-cloud/kimi-k3.1-pro", label: "Kimi K3.1 Pro", group: "Ollama Cloud", contextWindowTokens: 1_000_000, capabilities: { attachments: { images: true, files: false } } },
+  { value: "ollama-cloud/deepseek-v4-pro:0813", label: "DeepSeek V4 Pro 0813", group: "Ollama Cloud", contextWindowTokens: 1_000_000, capabilities: { attachments: { images: false, files: false } } },
+  { value: "ollama-cloud/deepseek-v4.1-flash:1017", label: "DeepSeek V4.1 Flash 1017", group: "Ollama Cloud", contextWindowTokens: 1_000_000, capabilities: { attachments: { images: true, files: false } } },
+  { value: "openrouter/minimax/minimax-m4", label: "MiniMax M4", group: "OpenRouter", contextWindowTokens: 1_000_000, capabilities: { attachments: { images: true, files: true } } },
+  { value: "openrouter/z-ai/glm-5.4", label: "GLM 5.4", group: "OpenRouter", contextWindowTokens: 1_048_576, capabilities: { attachments: { images: true, files: true } } },
+  { value: "openrouter/moonshotai/kimi-k3.1-pro", label: "Kimi K3.1 Pro", group: "OpenRouter", contextWindowTokens: 1_048_576, capabilities: { attachments: { images: true, files: true } } },
+  { value: "openrouter/deepseek/deepseek-v4-pro-0813", label: "DeepSeek V4 Pro 0813", group: "OpenRouter", contextWindowTokens: 1_048_576, capabilities: { attachments: { images: false, files: true } } },
+  { value: "openrouter/deepseek/deepseek-v4.1-flash-1017", label: "DeepSeek V4.1 Flash 1017", group: "OpenRouter", contextWindowTokens: 1_048_576, capabilities: { attachments: { images: true, files: true } } },
+  ...LEGACY_MODEL_OPTIONS.filter((option) => option.group === "Cloudflare AI Gateway"),
+];
+
+export const OLLAMA_CLOUD_MODELS = MODEL_OPTIONS.filter((option) => option.group === "Ollama Cloud").map((option) => parseModelString(option.value).model);
 
 export interface ModelOptionGroup {
   group: ModelOptionGroupName;
@@ -288,7 +305,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function assertSupportedOllamaCloudModel(model: string): void {
-  if ((OLLAMA_CLOUD_MODELS as readonly string[]).includes(model)) return;
+  if ((LEGACY_OLLAMA_CLOUD_MODELS as readonly string[]).includes(model) || MODEL_OPTIONS.some((option) => option.value === "ollama-cloud/" + model)) return;
 
   throw new Error(
     `Unsupported Ollama Cloud model: "${model}". Supported: ${OLLAMA_CLOUD_MODELS.join(", ")}`
@@ -307,13 +324,13 @@ function assertSupportedCloudflareAiGatewayModel(model: string): void {
 
 export function getModelContextWindowTokens(modelString: string): number {
   return (
-    MODEL_OPTIONS.find((option) => option.value === modelString)
+    [...MODEL_OPTIONS, ...LEGACY_MODEL_OPTIONS].find((option) => option.value === modelString)
       ?.contextWindowTokens ?? UNKNOWN_MODEL_CONTEXT_WINDOW_TOKENS
   );
 }
 
 export function getModelCapabilities(modelString: string): ModelCapabilities {
-  const option = MODEL_OPTIONS.find((item) => item.value === modelString);
+  const option = [...MODEL_OPTIONS, ...LEGACY_MODEL_OPTIONS].find((item) => item.value === modelString);
   if (option?.capabilities) return option.capabilities;
 
   const { provider } = parseModelString(modelString);
