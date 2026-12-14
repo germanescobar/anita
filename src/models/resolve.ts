@@ -6,7 +6,28 @@ const OLLAMA_TAGS_URL = "http://localhost:11434/api/tags";
 const OLLAMA_CLOUD_BASE_URL = "https://ollama.com/v1";
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 const OLLAMA_DISCOVERY_TIMEOUT_MS = 1_000;
-const OLLAMA_CLOUD_MAX_TOKENS = 8_192;
+/**
+ * Default output-token cap for Ollama Cloud models.
+ *
+ * The previous value (8_192) was low enough to truncate long reasoning
+ * blocks before the model could emit a tool call, which surfaced as
+ * `stopReason: "max_tokens"` with empty content and no work done. The
+ * Ollama Cloud API itself accepts far larger limits, so the cap only needs
+ * to exist to bound runaway output. Override with OLLAMA_CLOUD_MAX_TOKENS.
+ */
+const DEFAULT_OLLAMA_CLOUD_MAX_TOKENS = 32_768;
+
+function ollamaCloudMaxTokens(): number {
+  const raw = process.env.OLLAMA_CLOUD_MAX_TOKENS;
+  if (raw === undefined) return DEFAULT_OLLAMA_CLOUD_MAX_TOKENS;
+  const parsed = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(parsed) || parsed <= 0) {
+    throw new Error(
+      `OLLAMA_CLOUD_MAX_TOKENS must be a positive integer (got "${raw}").`
+    );
+  }
+  return parsed;
+}
 const UNKNOWN_MODEL_CONTEXT_WINDOW_TOKENS = 128_000;
 const CLOUDFLARE_GLM_CONTEXT_WINDOW_TOKENS = 131_072;
 const CLOUDFLARE_GLM_5_2_CONTEXT_WINDOW_TOKENS = 262_144;
@@ -368,7 +389,7 @@ export function resolveProviderConfig(modelString: string): ProviderConfig {
         contextWindowTokens,
         apiKey: process.env.OLLAMA_API_KEY,
         baseURL: OLLAMA_CLOUD_BASE_URL,
-        maxTokens: OLLAMA_CLOUD_MAX_TOKENS,
+        maxTokens: ollamaCloudMaxTokens(),
       };
 
     case "openrouter":

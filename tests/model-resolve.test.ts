@@ -61,6 +61,7 @@ test("ollama-cloud resolves to the OpenAI-compatible cloud endpoint", () => {
   withEnv(
     {
       OLLAMA_API_KEY: "test-ollama-key",
+      OLLAMA_CLOUD_MAX_TOKENS: undefined,
     },
     () => {
       assert.deepEqual(resolveProviderConfig("ollama-cloud/glm-5.2"), {
@@ -70,11 +71,57 @@ test("ollama-cloud resolves to the OpenAI-compatible cloud endpoint", () => {
         contextWindowTokens: 976_000,
         apiKey: "test-ollama-key",
         baseURL: "https://ollama.com/v1",
-        maxTokens: 8192,
+        maxTokens: 32_768,
       });
     }
   );
 });
+
+for (const cap of [1, 65_536, Number.MAX_SAFE_INTEGER]) {
+  test(`ollama-cloud accepts an output cap of ${cap}`, () => {
+    withEnv(
+      {
+        OLLAMA_API_KEY: "test-ollama-key",
+        OLLAMA_CLOUD_MAX_TOKENS: String(cap),
+      },
+      () => {
+        assert.equal(
+          resolveProviderConfig("ollama-cloud/glm-5.2").maxTokens,
+          cap
+        );
+      }
+    );
+  });
+}
+
+for (const raw of [
+  "not-a-number",
+  "",
+  "0",
+  "-1",
+  "+1",
+  " 32",
+  "32_768",
+  "1e5",
+  "1.5",
+  "32tokens",
+  "9007199254740992",
+]) {
+  test(`ollama-cloud rejects output cap "${raw}"`, () => {
+    withEnv(
+      {
+        OLLAMA_API_KEY: "test-ollama-key",
+        OLLAMA_CLOUD_MAX_TOKENS: raw,
+      },
+      () => {
+        assert.throws(
+          () => resolveProviderConfig("ollama-cloud/glm-5.2"),
+          /OLLAMA_CLOUD_MAX_TOKENS must be a positive integer/
+        );
+      }
+    );
+  });
+}
 
 test("ollama-cloud rejects unsupported models", () => {
   assert.throws(
