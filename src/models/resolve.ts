@@ -19,9 +19,9 @@ const DEFAULT_OLLAMA_CLOUD_MAX_TOKENS = 32_768;
 
 function ollamaCloudMaxTokens(): number {
   const raw = process.env.OLLAMA_CLOUD_MAX_TOKENS;
-  if (!raw) return DEFAULT_OLLAMA_CLOUD_MAX_TOKENS;
-  const parsed = Number.parseInt(raw, 10);
-  if (!Number.isFinite(parsed) || parsed <= 0) {
+  if (raw === undefined) return DEFAULT_OLLAMA_CLOUD_MAX_TOKENS;
+  const parsed = Number(raw);
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(parsed) || parsed <= 0) {
     throw new Error(
       `OLLAMA_CLOUD_MAX_TOKENS must be a positive integer (got "${raw}").`
     );
